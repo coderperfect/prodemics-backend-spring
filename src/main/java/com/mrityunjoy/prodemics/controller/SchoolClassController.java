@@ -2,11 +2,12 @@ package com.mrityunjoy.prodemics.controller;
 
 import java.util.List;
 
+import com.mrityunjoy.prodemics.dto.SchoolClassRequest;
+import com.mrityunjoy.prodemics.dto.SchoolClassResponse;
 import com.mrityunjoy.prodemics.exception.NotFoundException;
 import com.mrityunjoy.prodemics.service.SchoolClassService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
-
-import com.mrityunjoy.prodemics.model.SchoolClass;
 
 @RestController
 @RequestMapping("/api/classes")
@@ -19,34 +20,28 @@ public class SchoolClassController {
     }
 
     @GetMapping
-    public List<SchoolClass> getAll() {
+    public List<SchoolClassResponse> getAll() {
         return schoolClassService.findAll();
     }
 
     @PostMapping
-    public SchoolClass create(@RequestBody SchoolClass schoolClass) {
-        return schoolClassService.save(schoolClass);
+    public SchoolClassResponse create(@Valid @RequestBody SchoolClassRequest request) {
+        return schoolClassService.create(request);
     }
 
     @GetMapping("/{id}")
-    public SchoolClass getById(@PathVariable Long id) throws NotFoundException {
+    public SchoolClassResponse getById(@PathVariable Long id) throws NotFoundException {
         return schoolClassService.findById(id);
     }
 
     @PutMapping("/{id}")
-    public SchoolClass update(@PathVariable Long id, @RequestBody SchoolClass schoolClass) throws NotFoundException {
-        SchoolClass existingClass = schoolClassService.findById(id);
-
-        existingClass.setName(schoolClass.getName());
-        existingClass.setAcademicYear(schoolClass.getAcademicYear());
-
-        return schoolClassService.save(existingClass);
+    public SchoolClassResponse update(@PathVariable Long id, @RequestBody SchoolClassRequest request)
+            throws NotFoundException {
+        return schoolClassService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) throws NotFoundException {
-        SchoolClass existingClass = schoolClassService.findById(id);
-
         schoolClassService.deleteById(id);
     }
 }
