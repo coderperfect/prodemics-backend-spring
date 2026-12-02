@@ -1,10 +1,13 @@
 package com.mrityunjoy.prodemics.service;
 
-import java.util.List;
-
+import com.mrityunjoy.prodemics.dto.SchoolClassListPaginated;
 import com.mrityunjoy.prodemics.dto.SchoolClassRequest;
 import com.mrityunjoy.prodemics.dto.SchoolClassResponse;
 import com.mrityunjoy.prodemics.exception.NotFoundException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.mrityunjoy.prodemics.model.SchoolClass;
@@ -30,8 +33,14 @@ public class SchoolClassService {
     }
 
     @Transactional(readOnly = true)
-    public List<SchoolClassResponse> findAll() {
-        return repository.findAll().stream().map(this::toResponse).toList();
+    public SchoolClassListPaginated findAll(int pageNumber) {
+        Pageable pageable = PageRequest.of(pageNumber - 1, 5, Sort.by("createdAt", "id")
+                .descending());
+        Page<SchoolClass> schoolClassPage = repository.findAll(pageable);
+        return new SchoolClassListPaginated(
+                schoolClassPage.getContent().stream().map(this::toResponse).toList(), pageNumber,
+                schoolClassPage.getTotalPages()
+        );
     }
 
     @Transactional(readOnly = true)
